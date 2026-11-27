@@ -1,0 +1,52 @@
+# Accounting Agent
+
+Protótipo educacional para o curso do I2A2 Brasil. A partir da descrição de um lançamento fictício, o agente consulta um LLM e imprime uma categoria: `RECEITA`, `DESPESA` ou `REVISAR`. As categorias simplificam o exercício. Use apenas dados sintéticos.
+
+## Instalação
+
+Na pasta do projeto, com Python 3.11 ou superior, crie um ambiente virtual e instale o pacote. No PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+Copy-Item .env.example .env
+```
+
+No Linux ou macOS:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+cp .env.example .env
+```
+
+## Execução
+
+No `.env`, preencha `LLM_MODEL` com o identificador de um modelo disponível no seu provedor e `LLM_API_KEY` quando o endpoint exigir autenticação. `LLM_BASE_URL` aponta para a API da OpenAI no exemplo e pode ser ajustado para outro servidor compatível com Chat Completions. O Git ignora o `.env`.
+
+```powershell
+.\.venv\Scripts\python.exe -m accounting_agent "Venda de mercadorias por R$ 1.200"
+```
+
+No Linux ou macOS, use `.venv/bin/python` no lugar de `.\.venv\Scripts\python.exe`. A saída esperada para esse exemplo é `RECEITA`. Use `--help` para consultar a interface.
+
+## Testes
+
+Os testes automatizados usam respostas simuladas e podem rodar sem chave ou acesso ao provedor.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m ruff check .
+```
+
+## Estrutura
+
+- `src/accounting_agent/config.py` carrega as configurações do ambiente.
+- `llm/` envia a requisição ao provedor.
+- `agents/` coordena a classificação do lançamento.
+- `tools/` valida a categoria retornada.
+- `skills/` contém as instruções de classificação enviadas ao modelo.
+- `tests/` cobre configuração, classificação e integração da CLI com um provedor simulado.
+- [Experimentos com o LLM](docs/experimentos.md) registra casos, resultados e o roteiro de execução real.
+
+Projeto baseado no [template do I2A2 Brasil](https://github.com/LucasZeD/i2a2-repo-template) e distribuído sob a [licença MIT](LICENSE).
