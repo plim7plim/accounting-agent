@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "accounting-agent"
-version = "0.1.0"
+version = "0.4.0"
 description = "Protótipo educacional de classificação de lançamentos contábeis para o I2A2 Brasil."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-dependencies = ["python-dotenv>=1.0"]
+dependencies = ["python-dotenv>=1.0", "langchain-openai>=1.0,<2"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]

@@ -30,6 +30,19 @@ No `.env`, preencha `LLM_MODEL` com o identificador de um modelo disponível no 
 
 No Linux ou macOS, use `.venv/bin/python` no lugar de `.\.venv\Scripts\python.exe`. A saída esperada para esse exemplo é `RECEITA`. Use `--help` para consultar a interface.
 
+## Desafio do Ciclo 1 · AccountingAgent 0.4
+
+Use um modelo compatível com saída estruturada e chamadas de ferramentas. O modo
+`--lancamento` gera um plano, consulta as contas, executa o lançamento em partidas
+dobradas e registra as etapas como JSONL.
+
+```powershell
+.\.venv\Scripts\python.exe -m accounting_agent --lancamento 'Pagamento do aluguel do escritório referente a novembro de 2026, no valor de R$ 2.500,00, por transferência bancária.' | Tee-Object evidencias-operacao-a.jsonl
+```
+
+O lançamento esperado tem débito em 4.1.2 e crédito em 1.1.2. Consulte o
+[relatório do plano](docs/relatorio-ciclo-1.md) para conferir os requisitos de entrega.
+
 ## Testes
 
 Os testes automatizados usam respostas simuladas e podem rodar sem chave ou acesso ao provedor.

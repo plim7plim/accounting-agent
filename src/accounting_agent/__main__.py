@@ -9,7 +9,21 @@ from accounting_agent.llm.client import LLMError, generate
 def main() -> None:
     parser = argparse.ArgumentParser(description="Classifica um lançamento fictício.")
     parser.add_argument("descricao", help="Descrição do lançamento entre aspas.")
+    parser.add_argument(
+        "--lancamento", action="store_true", help="Executa o fluxo de partidas dobradas."
+    )
     args = parser.parse_args()
+
+    if args.lancamento:
+        from accounting_agent.llm.posting import run_posting
+
+        try:
+            run_posting(args.descricao, get_settings())
+        except LLMError as exc:
+            parser.exit(1, f"Erro: {exc}\n")
+        except ValueError as exc:
+            parser.exit(1, f"Erro: {exc}\n")
+        return
 
     try:
         category = classify(args.descricao, partial(generate, get_settings()))
