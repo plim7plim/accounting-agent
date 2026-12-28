@@ -43,6 +43,10 @@ dobradas e registra as etapas como JSONL.
 O lançamento esperado tem débito em 4.1.2 e crédito em 1.1.2. Consulte o
 [relatório do plano](docs/relatorio-ciclo-1.md) para conferir os requisitos de entrega.
 
+A ferramenta de registro exige `valor_centavos` como inteiro positivo: R$ 2.500,00
+correspondem a `250000`. Valores fracionários, booleanos e números enviados como texto
+são rejeitados, sem conversão automática. O agente recebe o erro para corrigir a chamada.
+
 ## Testes
 
 Os testes automatizados usam respostas simuladas e podem rodar sem chave ou acesso ao provedor.

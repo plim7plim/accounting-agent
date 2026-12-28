@@ -2,7 +2,7 @@ import json
 
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import tool
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictInt
 
 from accounting_agent.tools.ledger import PLANO_DE_CONTAS, validar_lancamento
 
@@ -30,9 +30,9 @@ def executar(modelo, operacao):
 
     @tool
     def registrar_lancamento(
-        debito: str, credito: str, valor_centavos: int, historico: str, justificativa: str
+        debito: str, credito: str, valor_centavos: StrictInt, historico: str, justificativa: str
     ) -> dict:
-        """Valida e registra uma partida dobrada com um débito e um crédito em centavos."""
+        """Registra uma partida dobrada com valor em centavos como inteiro positivo, sem coerção."""
         nonlocal lancamento
         if not consultado:
             raise ValueError("Consulte o plano de contas antes do registro.")

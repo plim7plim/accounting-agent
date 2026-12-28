@@ -12,12 +12,14 @@ PLANO_DE_CONTAS = {
 
 
 def validar_lancamento(debito, credito, valor_centavos, historico, justificativa):
+    if type(valor_centavos) is not int or valor_centavos <= 0:
+        raise ValueError("O valor em centavos deve ser um inteiro positivo.")
     if debito not in PLANO_DE_CONTAS or credito not in PLANO_DE_CONTAS:
         raise ValueError("Há uma conta fora do plano de contas.")
     if debito == credito:
         raise ValueError("Débito e crédito precisam usar contas diferentes.")
-    if valor_centavos <= 0 or not historico.strip() or not justificativa.strip():
-        raise ValueError("Informe valor positivo, histórico e justificativa.")
+    if not historico.strip() or not justificativa.strip():
+        raise ValueError("Informe histórico e justificativa.")
     partidas = [
         {"natureza": "debito", "conta": debito, "valor_centavos": valor_centavos},
         {"natureza": "credito", "conta": credito, "valor_centavos": valor_centavos},
