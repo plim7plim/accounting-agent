@@ -67,3 +67,17 @@ Os testes automatizados usam respostas simuladas e podem rodar sem chave ou aces
 - [Experimentos com o LLM](docs/experimentos.md) registra casos, resultados e o roteiro de execução real.
 
 Projeto baseado no [template do I2A2 Brasil](https://github.com/LucasZeD/i2a2-repo-template) e distribuído sob a [licença MIT](LICENSE).
+
+### Validação da operação
+
+A consulta ao catálogo precede o registro. O agente oferece ao modelo a ferramenta
+da etapa atual e exige suporte a `tool_choice="required"`. A validação local compara
+o valor em formato brasileiro e as contas com os indícios reconhecidos na descrição.
+Para pagamentos simples, procura a despesa no catálogo e distingue transferência
+bancária de dinheiro em espécie. Para recebimentos de duplicatas, verifica a baixa
+de clientes. Se houver incompatibilidade, informa a correção ao modelo sem gravar
+a tentativa. O limite total é de seis iterações.
+
+As regras cobrem o vocabulário dos exemplos do curso. Quando a descrição não é
+reconhecida, as verificações semânticas podem ser parciais. Use dados fictícios.
+Veja a [execução real da operação A](docs/evidencias-operacao-a.jsonl).

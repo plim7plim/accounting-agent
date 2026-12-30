@@ -54,3 +54,48 @@ def test_agent_rejects_invalid_amount_and_allows_correction(invalid_amount, caps
     final_entries = [event for event in events if event["evento"] == "lancamento_final"]
     assert len(final_entries) == 1
     assert final_entries[0]["totais_centavos"] == result["totais_centavos"]
+
+
+@pytest.mark.parametrize("erro", [
+    {"credito": "1.1.1"},
+    {"debito": "4.1.1"},
+    {"valor_centavos": 2500},
+])
+def test_corrige_partida_equilibrada_mas_incompativel(erro, capsys):
+    args = dict(debito="4.1.2", credito="1.1.2", valor_centavos=250000,
+                historico="Aluguel", justificativa="Pagamento bancário")
+    modelo = SimulatedModel([
+        tool_response("consultar_plano_de_contas", {}, "consulta"),
+        tool_response("registrar_lancamento", {**args, **erro}, "erro"),
+        tool_response("registrar_lancamento", args, "correcao"),
+    ])
+    resultado = executar(modelo, "Pagamento de aluguel por transferência bancária de R$ 2.500,00")
+    eventos = [json.loads(linha) for linha in capsys.readouterr().out.splitlines()]
+    assert [e["status"] for e in eventos if e["evento"] == "retorno"] == [
+        "success", "error", "success"
+    ]
+    assert sum(e["evento"] == "lancamento_final" for e in eventos) == 1
+    assert resultado["partidas"][1]["conta"] == "1.1.2"
+
+
+@pytest.mark.parametrize(("texto", "debito", "credito", "valor"), [
+    ("Compra de material de escritório em dinheiro por R$ 480,00", "4.1.1", "1.1.1", 48000),
+    ("Recebimento de duplicata na conta bancária por R$ 1.200,00", "1.1.2", "1.1.3", 120000),
+])
+def test_outros_meios_e_sentidos(texto, debito, credito, valor):
+    from accounting_agent.tools.operation import validar_operacao
+
+    validar_operacao(texto, debito, credito, valor)
+    with pytest.raises(ValueError):
+        validar_operacao(texto, credito, debito, valor)
+
+
+def test_resposta_textual_nao_registra_e_respeita_limite(capsys):
+    from accounting_agent.agents.posting import LIMITE_ITERACOES
+
+    modelo = SimulatedModel([AIMessage(content="Vou consultar.")] * LIMITE_ITERACOES)
+    with pytest.raises(RuntimeError, match="Limite"):
+        executar(modelo, "Pagamento de aluguel")
+    saida = capsys.readouterr().out
+    assert saida.count('"sem_chamada"') == LIMITE_ITERACOES
+    assert "lancamento_final" not in saida
